@@ -1,0 +1,10 @@
+'use client';
+import {useEffect,useState,type ReactNode} from 'react';
+export function ImageZoom({src,alt}:{src:string;alt:string}){
+ const [open,setOpen]=useState(false);
+ useEffect(()=>{if(!open)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[open]);
+ return <><span className="writeup-figure"><button type="button" className="image-trigger" onClick={()=>setOpen(true)} aria-label={'Enlarge image: '+alt}><img src={src} alt={alt} loading="lazy"/></button><span className="figure-caption">{alt}</span></span>{open&&<div className="lightbox" role="dialog" aria-modal="true" aria-label={alt} onClick={()=>setOpen(false)}><button type="button" className="lightbox-close" onClick={()=>setOpen(false)} aria-label="Close image">×</button><img src={src} alt={alt} onClick={e=>e.stopPropagation()}/></div>}</>
+}
+function extract(node:ReactNode):string{if(typeof node==='string'||typeof node==='number')return String(node);if(Array.isArray(node))return node.map(extract).join('');if(node&&typeof node==='object'&&'props' in node){return extract((node as {props:{children?:ReactNode}}).props.children)}return ''}
+export function CodeBlock({children}:{children?:ReactNode}){const [copied,setCopied]=useState(false);const text=extract(children).replace(/\n$/,'');async function copy(){try{await navigator.clipboard.writeText(text);setCopied(true);setTimeout(()=>setCopied(false),1800)}catch{setCopied(false)}}return <div className="codebox"><button type="button" onClick={copy} className="copy-code">{copied?'✓ Copié / Copied':'⧉ Copier / Copy'}</button><pre>{children}</pre></div>}
+export function TableOfContents({items,lang}:{items:{id:string;text:string}[];lang:'fr'|'en'}){return <nav className="toc" aria-label={lang==='fr'?'Sommaire':'Table of contents'}><strong>{lang==='fr'?'Dans cet article':'On this page'}</strong><ol>{items.map(x=><li key={x.id}><a href={'#'+x.id}>{x.text}</a></li>)}</ol></nav>}

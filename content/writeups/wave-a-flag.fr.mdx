@@ -1,0 +1,46 @@
+---
+title: "Wave a Flag"
+description: "Examiner un fichier avec la commande cat sous Kali Linux."
+platform: "CyLab Security Academy"
+category: "General Skills"
+difficulty: "Non précisée"
+date: ""
+tags: ["CTF", "Linux", "File Analysis"]
+status: "published"
+---
+
+## Objectif
+
+Le challenge **Wave a Flag** consiste à retrouver un flag dans le fichier fourni.
+
+## Observation initiale
+
+J'ai téléchargé le fichier du challenge et constaté qu'il n'avait pas d'extension.
+
+![Fichier du challenge](/images/capture-3.png)
+
+## Analyse sous Kali Linux
+
+J'ai ouvert ma machine virtuelle Kali Linux et utilisé la commande suivante pour afficher le contenu du fichier :
+
+```bash
+cat <nom_du_fichier>
+```
+
+Au début, le contenu me semblait difficile à interpréter. En l'examinant plus attentivement, j'ai repéré le flag.
+
+![Analyse dans Kali Linux](/images/capture-4.png)
+
+## Résultat
+
+Le flag identifié m'a permis de terminer le challenge.
+
+![Capture du résultat](/images/capture-5.png)
+
+## Leçons retenues
+
+- Un contenu difficile à lire peut contenir une information importante.
+- La commande `cat` permet d'afficher rapidement le contenu d'un fichier texte.
+- L'observation attentive est une compétence essentielle en investigation.
+
+> Note : le nom réel du fichier n'était pas précisé dans le brouillon ; la commande ci-dessus est donc un modèle, pas une transcription exacte.
