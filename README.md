@@ -4,7 +4,7 @@
 
 **Cybersecurity Portfolio & CTF Write-ups**
 
-Steve Martial · Junior SOC Analyst
+ Martial Guiakam · Junior SOC Analyst
 
 *Learn. Document. Share.*
 
@@ -30,22 +30,7 @@ POWERUP is my personal cybersecurity portfolio, where I document CTF solutions, 
 
 **Next.js · React · TypeScript · MDX · CSS**
 
-## Getting Started
 
-```bash
-git clone https://github.com/gysm237/powerup-portfolio.git
-cd powerup-portfolio
-npm ci
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-For a production build:
-
-```bash
-npm run build
-```
 
 ## Write-ups
 
@@ -63,4 +48,4 @@ Articles are available in French and English under `content/writeups/`.
 
 ---
 
-<div align="center"><sub>© PowerUP · Steve Martial</sub></div>
+<div align="center"><sub>© PowerUP · Martia Guiakaml </sub></div>
