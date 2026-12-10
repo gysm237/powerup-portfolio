@@ -1,67 +1,66 @@
-# PowerUP V5 — Portfolio + Blog technique
+<div align="center">
 
-Portfolio personnel bilingue de Steve Martial, construit avec Next.js, React et MDX.
+# POWERUP
 
-## Installation
+**Cybersecurity Portfolio & CTF Write-ups**
 
-1. Installer Node.js LTS et Git.
-2. Ouvrir un terminal dans ce dossier.
-3. `npm install`
-4. `npm run dev`
-5. Ouvrir http://localhost:3000
-6. Avant publication, exécuter `npm run build`.
+Steve Martial · Junior SOC Analyst
 
-**Ce projet n'est pas un simple fichier HTML.** Il faut installer ses dépendances.
+*Learn. Document. Share.*
 
-## Publication d'un write-up
+[GitHub](https://github.com/gysm237) · [LinkedIn](https://www.linkedin.com/in/steve-martial-guiakam-yamdjeu-1999302ba)
 
-1. Dupliquer `content/writeups/TEMPLATE.fr.mdx` et créer `mon-challenge.fr.mdx`.
-2. Créer `mon-challenge.en.mdx` avec le même nom de base.
-3. Renseigner les métadonnées (titre, plateforme, difficulté, date, catégorie, tags).
-4. Placer les captures dans `public/images/` puis utiliser `![Description](/images/fichier.png)`.
-5. Vérifier les captures, secrets, flags et règles de la plateforme.
-6. Mettre `status: "published"` dans **les deux** fichiers après validation.
-7. Envoyer les changements sur GitHub. Un déploiement Vercel connecté à GitHub pourra reconstruire le site.
+</div>
 
-Les fichiers `draft` sont exclus du catalogue public.
+---
 
-## Fonctionnalités
+## About
 
-- Pages distinctes : accueil, catalogue, articles MDX, connaissances, présentation et contact.
-- FR/EN, avec deux fichiers par article.
-- Recherche par titre, tags et plateforme, filtre par catégorie.
-- Terminal simulé, historique, autocomplétion et boutons rapides.
-- Fond animé discret, pause et prise en charge de `prefers-reduced-motion`.
-- Statistiques dérivées des publications, sans chiffres fictifs.
-- Métadonnées, robots.txt, sitemap conditionnel, en-têtes de sécurité de base.
-- Images originales des deux brouillons.
+POWERUP is my personal cybersecurity portfolio, where I document CTF solutions, practical investigations, and my learning journey in Blue Team security.
 
-## Points à terminer avant mise en ligne
+## Features
 
-- Vérifier les conditions de publication des flags/captures sur CyLab Security Academy.
-- Relire les traductions anglaises et compléter les informations exactes des challenges.
-- Ajouter les vrais liens GitHub/LinkedIn et les certifications vérifiées.
-- Tester sur navigateurs et mobiles, lancer un audit d'accessibilité et de performances.
-- Configurer `NEXT_PUBLIC_SITE_URL` avec le vrai domaine et adapter la politique CSP si nécessaire.
-- Installer les dépendances puis vérifier la compilation ; aucun test npm/build n'a été exécuté dans cet environnement.
+- Bilingual website (English / French)
+- CTF write-ups written in MDX
+- Search and category filters
+- Interactive simulated terminal
+- Responsive design for desktop and mobile
 
-## Déploiement
+## Tech Stack
 
-Créer un dépôt GitHub, y envoyer ce dossier et importer le dépôt dans Vercel comme projet Next.js. Configurer la variable d'environnement `NEXT_PUBLIC_SITE_URL`.
+**Next.js · React · TypeScript · MDX · CSS**
 
+## Getting Started
 
-## V5.4: audit responsive
+```bash
+git clone https://github.com/gysm237/powerup-portfolio.git
+cd powerup-portfolio
+npm ci
+npm run dev
+```
 
-- CSS responsive consolidé (ancien patch V5.3 supprimé).
-- Ordre des éléments de navigation corrigé : logo, langue/menu, liens en dessous.
-- Menu compact, cibles tactiles >= 44px, retour à la page active.
-- About Me : photo réduite sur téléphone, texte et boutons rééquilibrés.
-- Catalogue, articles, sommaire, captures et terminal adaptés aux petits écrans.
-- Contrôles prévus à 320, 375, 400, 768, 1024 et 1440px.
+Open [http://localhost:3000](http://localhost:3000).
 
-Ne pas réappliquer les anciens patchs CSS V5.2/V5.3 sur ce projet complet.
+For a production build:
 
+```bash
+npm run build
+```
 
-## V5.5 — version regroupée
+## Write-ups
 
-Cette archive contient les améliorations UX et responsive consolidées. Utilisez-la à la place des anciens patchs V5.1 à V5.4, pas en supplément. Voir `VALIDATION.md`.
+Current documented challenges:
+
+- **Obedient Cat**
+- **Wave a Flag**
+
+Articles are available in French and English under `content/writeups/`.
+
+## Contact
+
+- **GitHub:** [gysm237](https://github.com/gysm237)
+- **LinkedIn:** [Steve Martial](https://www.linkedin.com/in/steve-martial-guiakam-yamdjeu-1999302ba)
+
+---
+
+<div align="center"><sub>© PowerUP · Steve Martial</sub></div>
