@@ -18,13 +18,6 @@
 
 POWERUP is my personal cybersecurity portfolio, where I document CTF solutions, practical investigations, and my learning journey in Blue Team security.
 
-## Features
-
-- Bilingual website (English / French)
-- CTF write-ups written in MDX
-- Search and category filters
-- Interactive simulated terminal
-- Responsive design for desktop and mobile
 
 ## Tech Stack
 
