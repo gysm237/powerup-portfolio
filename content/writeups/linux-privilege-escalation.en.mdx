@@ -1,0 +1,132 @@
+---
+title: "Linux Privilege Escalation"
+description: "A 12-task TryHackMe lab covering Linux enumeration, kernel vulnerabilities, sudo, SUID, capabilities, cron, PATH and NFS."
+platform: "TryHackMe"
+category: "Linux Privilege Escalation"
+difficulty: "Not specified"
+date: ""
+tags: ["Linux", "Privilege Escalation", "Enumeration", "Blue Team", "TryHackMe"]
+status: "published"
+---
+
+> **Scope:** Authorized TryHackMe lab. This article summarizes evidence recorded in my own report. Passwords, password hashes and flag values are intentionally omitted. The techniques discussed belong in authorized training environments only.
+
+## Overview
+
+This **12-task** room explores common Linux privilege escalation paths after obtaining limited initial access. The goal is to enumerate a system, interpret potentially dangerous configurations and connect the findings to defensive controls. Not all tasks use the same host: automated enumeration in task 4 was performed on a **local Kali Linux** system, separate from the earlier Ubuntu target.
+
+## 1. Introduction and fundamentals
+
+Privilege escalation means gaining permissions beyond those initially granted, often through vulnerable software or misconfiguration. The first two tasks are conceptual and do not require commands.
+
+## 2. Target enumeration
+
+Initial enumeration identified hostname `wade7363`, **Ubuntu 14.04 LTS**, kernel `3.13.0-24-generic`, and Python `2.7.6` in the notes. Research into the kernel version suggested **CVE-2015-1328 (OverlayFS)** as a candidate; a search result alone does not prove exploitability.
+
+```bash
+hostname
+uname -a
+cat /etc/issue
+```
+
+![Kernel information from the lab target](/images/linux-privilege-escalation/system.png)
+
+## 3. Automated enumeration
+
+**LinEnum**, **Linux Exploit Suggester (LES)** and **LinPEAS** were tested on the local Kali Linux environment. LES listed `CVE-2022-2586` and `CVE-2021-22555` as **less probable** candidates, not confirmed vulnerabilities.
+
+![Linux Exploit Suggester output](/images/linux-privilege-escalation/tools.png)
+
+## 4. Kernel exploitation: OverlayFS
+
+A proof-of-concept associated with **CVE-2015-1328** was saved as `ofs.c`, compiled with GCC and executed in the lab. The subsequent `id` output showed `uid=0(root)`. The first challenge flag was then located and read.
+
+```bash
+gcc ofs.c -o ofs
+./ofs
+id
+```
+
+![Root UID confirmed in the OverlayFS lab](/images/linux-privilege-escalation/kernel.png)
+
+**Defensive takeaway:** patch vulnerable kernels and reduce exposure of legacy operating systems.
+
+## 5. Sudo permissions
+
+`sudo -l` showed three allowed commands for `karen`: **find, less and nano**. The report also discusses a legacy Nmap interactive-mode technique from GTFOBins, but does not show successful execution of that Nmap technique.
+
+```bash
+sudo -l
+```
+
+![Sudo permission enumeration](/images/linux-privilege-escalation/sudo.png)
+
+**Defensive takeaway:** enforce least privilege and audit sudo delegations.
+
+## 6. SUID binaries
+
+SUID enumeration revealed a privileged `base64` executable that could be used to read protected files in the lab. The notes also record a password-hash exercise with **John the Ripper** and a retrieved flag. No credentials are reproduced here.
+
+```bash
+find / -type f -perm -04000 -ls 2>/dev/null
+```
+
+![SUID binary enumeration](/images/linux-privilege-escalation/suid.png)
+
+**Defensive takeaway:** remove unnecessary SUID bits and monitor unexpected privileged executables.
+
+## 7. Linux capabilities
+
+`getcap` returned **six binaries** with file capabilities. `vim` and `view` had `cap_setuid+ep`, prompting further investigation. A challenge flag was also recovered.
+
+```bash
+getcap -r / 2>/dev/null
+```
+
+![File capability enumeration](/images/linux-privilege-escalation/capabilities.png)
+
+**Defensive takeaway:** audit assigned Linux capabilities, especially identity-changing capabilities.
+
+## 8. Cron jobs
+
+Four scheduled entries were visible in `/etc/crontab`. The exercise illustrates the risk of a privileged cron job calling a script that a less privileged user can modify. The notes document a retrieved flag and a password-hash exercise, without publishing the secrets.
+
+```bash
+cat /etc/crontab
+```
+
+![Cron configuration inspection](/images/linux-privilege-escalation/cron.png)
+
+**Defensive takeaway:** secure ownership and permissions on scheduled scripts.
+
+## 9. PATH hijacking
+
+Enumeration highlighted `/home/murdoch`. A test program invoked `thm` without an absolute path; manipulating command lookup order illustrated **PATH hijacking** in the authorized lab. The corresponding flag was recovered.
+
+![PATH-related lab evidence](/images/linux-privilege-escalation/path.png)
+
+**Defensive takeaway:** use absolute executable paths in privileged scripts and avoid writable directories in privileged PATH values.
+
+## 10. NFS exports
+
+Three NFS exports were identified, all reportedly configured with `no_root_squash`. The `/tmp` export was mounted in the lab, and a SUID executable on the share ultimately demonstrated root privileges. An initial attempt failed due to a GLIBC compatibility issue before the documented successful run.
+
+```bash
+showmount -e <server_address>
+```
+
+![Root access confirmed during the NFS exercise](/images/linux-privilege-escalation/nfs.png)
+
+**Defensive takeaway:** keep `root_squash` enabled where possible and restrict export access and write permissions.
+
+## 11. Final challenge
+
+The final challenge combined SUID enumeration and shell-history inspection to locate **two flags**. A privileged `base64` binary allowed the reading of otherwise restricted files. Both results were recorded in the original report, but flag values are not published here.
+
+![Final challenge evidence](/images/linux-privilege-escalation/final.png)
+
+## 12. Key takeaways
+
+Linux privilege escalation is not a single exploit. **Kernel flaws, sudo permissions, SUID, file capabilities, cron, PATH and NFS** each require careful enumeration and validation. From a Blue Team perspective, the lab reinforces patching, least privilege, permissions auditing and secure configuration monitoring.
+
+**References:** TryHackMe, *Linux Privilege Escalation*; GTFOBins; Exploit Database, EDB-ID 37292. Adapted from my original lab report.

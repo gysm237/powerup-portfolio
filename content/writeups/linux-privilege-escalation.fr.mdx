@@ -1,0 +1,136 @@
+---
+title: "Linux Privilege Escalation"
+description: "Énumération Linux et analyse de douze tâches TryHackMe : noyau, sudo, SUID, capacités, cron, PATH et NFS."
+platform: "TryHackMe"
+category: "Linux Privilege Escalation"
+difficulty: "Non précisée"
+date: ""
+tags: ["Linux", "Privilege Escalation", "Enumeration", "Blue Team", "TryHackMe"]
+status: "published"
+---
+
+> **Contexte :** laboratoire TryHackMe autorisé. Ce compte rendu présente les observations réellement consignées dans mon rapport, sans reproduire les mots de passe, hashes ou flags. Les techniques étudiées ne doivent pas être utilisées hors d'un environnement autorisé.
+
+## Présentation et objectif
+
+Ce parcours de **12 tâches** explore les principales pistes d'élévation de privilèges sur Linux après l'obtention d'un accès initial limité. L'objectif est d'identifier les configurations à risque, d'interpréter les résultats d'énumération et de comprendre les mesures défensives associées. Les exercices ne concernent pas tous la même machine : la tâche 4 utilise notamment une **Kali Linux locale**, distincte de la cible Ubuntu des premières tâches.
+
+## 1. Introduction et définition
+
+L'élévation de privilèges consiste à obtenir des droits supérieurs à ceux initialement accordés, par exemple à la suite d'une mauvaise configuration ou d'une vulnérabilité. Les deux premières tâches sont théoriques et ne nécessitent aucune commande.
+
+## 2. Énumération du système cible
+
+L'exploration initiale a identifié l'hôte `wade7363`, un système **Ubuntu 14.04 LTS** avec un noyau `3.13.0-24-generic`. Le rapport indique également Python `2.7.6`. La recherche liée à la version du noyau a fait émerger **CVE-2015-1328 (OverlayFS)** comme piste à étudier, sans que la recherche seule prouve l'exploitabilité.
+
+```bash
+hostname
+uname -a
+cat /etc/issue
+```
+
+- `hostname` affiche le nom de l'hôte.
+- `uname -a` renseigne sur le noyau et l'architecture.
+- `cat /etc/issue` aide à identifier la distribution.
+
+![Identification du noyau Linux dans le laboratoire](/images/linux-privilege-escalation/system.png)
+
+## 3. Énumération automatisée
+
+Trois outils ont été testés sur la machine Kali locale : **LinEnum**, **Linux Exploit Suggester** et **LinPEAS**. LinEnum a recensé des informations système ; LES a suggéré notamment `CVE-2022-2586` et `CVE-2021-22555`, classées « less probable » ; LinPEAS a produit un inventaire complémentaire. Ces suggestions ne constituent pas des preuves d'exploitation.
+
+![Résultats de Linux Exploit Suggester](/images/linux-privilege-escalation/tools.png)
+
+## 4. Vulnérabilité du noyau : OverlayFS
+
+Dans la cible de laboratoire, un code de démonstration associé à **CVE-2015-1328** a été enregistré sous `ofs.c`, compilé avec GCC puis exécuté. La commande `id` a retourné `uid=0(root)`, confirmant le résultat **dans ce laboratoire**. Le premier flag a ensuite été retrouvé et lu.
+
+```bash
+gcc ofs.c -o ofs
+./ofs
+id
+```
+
+![Confirmation de uid=0(root) après l’exercice OverlayFS](/images/linux-privilege-escalation/kernel.png)
+
+**Lecture défensive :** maintenir les noyaux à jour et limiter l'exposition des systèmes anciens.
+
+## 5. Délégations sudo
+
+La commande `sudo -l` a révélé trois programmes autorisés pour l'utilisateur `karen` : **find, less et nano**. Le rapport étudie également l'ancien mode interactif de Nmap via GTFOBins, mais ne documente pas son exécution réussie sur la cible.
+
+```bash
+sudo -l
+```
+
+![Énumération des autorisations sudo](/images/linux-privilege-escalation/sudo.png)
+
+**Lecture défensive :** appliquer le moindre privilège et auditer les commandes autorisées par sudo.
+
+## 6. Exécutables SUID
+
+L'analyse des binaires portant le bit **SUID** a mis en évidence une possibilité de lecture de fichiers protégés via un programme `base64` privilégié. Le rapport consigne ensuite une analyse de hash avec **John the Ripper** et la récupération d'un flag. Les secrets ne sont pas reproduits dans cette publication.
+
+```bash
+find / -type f -perm -04000 -ls 2>/dev/null
+```
+
+![Recherche des exécutables SUID](/images/linux-privilege-escalation/suid.png)
+
+**Lecture défensive :** supprimer les bits SUID inutiles et surveiller les exécutables anormalement privilégiés.
+
+## 7. Capacités Linux
+
+La commande `getcap` a identifié **six binaires** dotés de capacités. Parmi eux, `vim` et `view` disposaient de `cap_setuid+ep`, ce qui a motivé l'analyse de cette configuration. Un autre flag a été retrouvé pendant la tâche.
+
+```bash
+getcap -r / 2>/dev/null
+```
+
+![Résultat de l’énumération des capacités Linux](/images/linux-privilege-escalation/capabilities.png)
+
+**Lecture défensive :** auditer régulièrement les capacités attribuées aux binaires.
+
+## 8. Tâches cron
+
+L'inspection de `/etc/crontab` a montré **quatre entrées**. Le laboratoire illustre le risque d'un script planifié exécuté avec des droits élevés lorsqu'il est modifiable par un compte moins privilégié. Le rapport documente la récupération du flag associé et une analyse de hash, sans republier les secrets.
+
+```bash
+cat /etc/crontab
+```
+
+![Examen de la configuration cron](/images/linux-privilege-escalation/cron.png)
+
+**Lecture défensive :** contrôler le propriétaire et les permissions des scripts exécutés par cron.
+
+## 9. Détournement de PATH
+
+L'énumération a identifié `/home/murdoch` comme répertoire intéressant. Un programme de test invoquait `thm` sans chemin absolu ; la modification de l'ordre de recherche dans `PATH` a permis d'illustrer le détournement d'une commande dans le laboratoire. Le flag de la tâche a été retrouvé.
+
+![Inspection du scénario PATH](/images/linux-privilege-escalation/path.png)
+
+**Lecture défensive :** utiliser des chemins absolus pour les exécutables sensibles et éviter les répertoires modifiables dans le PATH de processus privilégiés.
+
+## 10. Partages NFS
+
+L'exploration NFS a révélé **trois partages exportés**, tous associés à l'option `no_root_squash` selon les notes. Le partage `/tmp` a été monté dans l'environnement de test ; un exécutable SUID créé sur ce partage a ensuite permis de confirmer `uid=0(root)`. Un premier essai a rencontré une incompatibilité GLIBC, avant une exécution réussie documentée.
+
+```bash
+showmount -e <adresse_du_serveur>
+```
+
+![Confirmation de l’accès root dans le scénario NFS](/images/linux-privilege-escalation/nfs.png)
+
+**Lecture défensive :** privilégier `root_squash`, restreindre les clients autorisés et contrôler les droits d'écriture.
+
+## 11. Défi final
+
+Le défi final a réutilisé l'énumération SUID et la consultation d'historiques de commandes pour localiser **deux flags**. Les notes montrent qu'un binaire `base64` privilégié permettait de lire des fichiers normalement inaccessibles. Les deux réponses ont été validées dans le laboratoire ; leurs valeurs ne sont pas publiées ici.
+
+![Capture du défi final](/images/linux-privilege-escalation/final.png)
+
+## 12. Bilan et leçons retenues
+
+Ce parcours montre qu'une élévation de privilèges ne repose pas sur une technique unique : **noyau, sudo, SUID, capacités, cron, PATH et NFS** exigent chacun une énumération adaptée. Du point de vue Blue Team, ces exercices rappellent l'importance des correctifs, du moindre privilège, de l'audit des permissions et de la surveillance des configurations sensibles.
+
+**Références :** TryHackMe, *Linux Privilege Escalation* ; GTFOBins ; Exploit Database, EDB-ID 37292. Contenu adapté de mon rapport personnel de TP.
